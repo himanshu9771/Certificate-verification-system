@@ -1,0 +1,45 @@
+name: Agensi Skill Package
+on:
+  push:
+    branches: [agensi-certificate-verification-skill]
+    paths:
+      - "agensi-skill/**"
+      - ".github/workflows/agensi-skill.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "agensi-skill/**"
+      - ".github/workflows/agensi-skill.yml"
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agensi-skill
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: agensi-skill/package-lock.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run automated tests
+        run: npm test
+      - name: Validate package metadata and skill frontmatter
+        run: |
+          node -e "const p=require('./package.json'); if (!p.name || !p.dependencies?.['tesseract.js']) process.exit(1)"
+          node -e "const fs=require('fs'); const s=fs.readFileSync('SKILL.md','utf8'); if (!s.startsWith('---\\nname: certificate-verification\\ndescription:') || !s.includes('\\n---\\n')) process.exit(1)"
+      - name: Build Agensi ZIP with SKILL.md at archive root
+        run: |
+          mkdir -p ../dist
+          zip -r ../dist/certificate-verification-skill.zip SKILL.md README.md package.json scripts examples tests .gitignore
+          unzip -l ../dist/certificate-verification-skill.zip
+          unzip -p ../dist/certificate-verification-skill.zip SKILL.md | head -n 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: certificate-verification-skill
+          path: dist/certificate-verification-skill.zip
+          if-no-files-found: error
+          retention-days: 30

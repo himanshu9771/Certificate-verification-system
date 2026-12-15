@@ -1,0 +1,4 @@
+node_modules/
+.tesseract-cache/
+*.log
+.DS_Store
