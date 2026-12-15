@@ -1,0 +1,17 @@
+{
+  "name": "agensi-certificate-verification-skill",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local OCR-assisted certificate screening against user-supplied trusted records",
+  "type": "commonjs",
+  "scripts": {
+    "verify": "node scripts/verify-certificate.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "tesseract.js": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
