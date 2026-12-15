@@ -102,11 +102,13 @@ function compare(text, records, requestedId) {
   }
 
   const normalizedText = normalize(text);
-  const nameMatch = normalizedText.includes(normalize(record.studentName));
+  const hasOcrText = normalizedText.length > 0;
+  const nameMatch = hasOcrText ? normalizedText.includes(normalize(record.studentName)) : null;
   const idMatch = normalize(record.certificateId) === normalize(extractedId);
+  const verdict = !hasOcrText && idMatch ? "record_found" : (nameMatch && idMatch ? "record_match" : "record_mismatch");
 
   return {
-    verdict: nameMatch && idMatch ? "record_match" : "record_mismatch",
+    verdict,
     extractedCertificateId: extractedId,
     nameMatch,
     record: {
@@ -117,9 +119,11 @@ function compare(text, records, requestedId) {
       endDate: record.endDate ?? null,
       issueDate: record.issueDate ?? null
     },
-    note: nameMatch
-      ? "The certificate ID and student name match the supplied record. Confirm directly with the issuer before relying on this result."
-      : "The certificate ID exists in the supplied records, but the student name could not be matched in OCR text. Manual review is required."
+    note: !hasOcrText
+      ? "The certificate ID exists in the supplied records. No image was scanned, so the holder's name was not compared."
+      : nameMatch
+        ? "The certificate ID and student name match the supplied record. Confirm directly with the issuer before relying on this result."
+        : "The certificate ID exists in the supplied records, but the student name could not be matched in OCR text. Manual review is required."
   };
 }
 
