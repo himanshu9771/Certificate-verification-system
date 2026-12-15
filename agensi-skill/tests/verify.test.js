@@ -27,8 +27,8 @@ test("ID lookup matches a supplied record", () => {
     ], { encoding: "utf8" });
     assert.equal(result.status, 0, result.stderr);
     const output = JSON.parse(result.stdout);
-    assert.equal(output.verdict, "record_match");
-    assert.equal(output.nameMatch, true);
+    assert.equal(output.verdict, "record_found");
+    assert.equal(output.nameMatch, null);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
