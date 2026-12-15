@@ -65,6 +65,7 @@ The records file must be an array of objects:
 ```
 
 ## How to interpret results
+- `record_found`: an ID-only lookup found a record; no image/name comparison was performed.
 - `record_match`: certificate ID was found and the extracted name matched after conservative normalization.
 - `record_mismatch`: certificate ID exists, but the extracted name does not match.
 - `record_not_found`: no matching ID was found in the supplied records.
